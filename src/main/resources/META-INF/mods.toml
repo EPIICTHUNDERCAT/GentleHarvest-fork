@@ -1,10 +1,10 @@
 modLoader="javafml"
-loaderVersion="[0,)"
+loaderVersion="[64,)"
 license="All Rights Reserved"
 
 [[mods]]
 modId="gentleharvest"
-version="1.21.1-0.1.0"
+version="26.1.2-0.1.0"
 displayName="Gentle Harvest"
 authors="#minecraftforge! As well as EPIIC_THUNDERCAT for maintaining it!"
 description='''Right-click fully grown crops to harvest and reset them!!'''
@@ -12,13 +12,13 @@ description='''Right-click fully grown crops to harvest and reset them!!'''
 [[dependencies.gentleharvest]]
     modId="forge"
     mandatory=true
-    versionRange="[0,)"
+    versionRange="[64,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.gentleharvest]]
     modId="minecraft"
     mandatory=true
-    versionRange="[1.21.1,1.22)"
+    versionRange="[26.1.2,26.2)"
     ordering="NONE"
     side="BOTH"

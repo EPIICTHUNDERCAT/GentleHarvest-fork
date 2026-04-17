@@ -13,22 +13,22 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
 import net.minecraftforge.event.level.BlockEvent.BreakEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class Event_Listener
 {
-	@SubscribeEvent
-	public void onPlayerInteract(RightClickBlock event)
+	// Returns true to cancel the event (crop was mature and harvested)
+	public static boolean onPlayerInteract(RightClickBlock event)
 	{
-		if (event.getLevel().isClientSide()) { return; }
+		if (event.getLevel().isClientSide()) { return false; }
 
-		Player player = (Player) event.getEntity();
-		if (player == null) { return; }
-		if (player.getAbilities().instabuild) { return; }
-		if (event.getHand() != InteractionHand.MAIN_HAND) { return; }
-		if (player.isCrouching()) { return; }
+		Player player = event.getEntity();
+		if (player == null) { return false; }
+		if (player.getAbilities().instabuild) { return false; }
+		if (event.getHand() != InteractionHand.MAIN_HAND) { return false; }
+		if (player.isCrouching()) { return false; }
 
 		Level level = (Level) event.getLevel();
 		BlockState blockState = level.getBlockState(event.getPos());
@@ -43,19 +43,20 @@ public class Event_Listener
 		} else if (block instanceof NetherWartBlock) {
 			age = NetherWartBlock.AGE;
 		} else {
-			return;
+			return false;
 		}
 
 		if (tryDropAndResetBlock(level, event.getPos(), age, player))
 		{
-			event.setCanceled(true);
 			player.swing(InteractionHand.MAIN_HAND);
+			return true;
 		}
+
+		return false;
 	}
 
 
-	@SubscribeEvent
-	public void onBlockBreak(BreakEvent event)
+	public static void onBlockBreak(BreakEvent event)
 	{
 		if (event.getLevel().isClientSide()) { return; }
 
@@ -71,13 +72,12 @@ public class Event_Listener
 
 		if (tryDropAndResetBlock(level, event.getPos(), CocoaBlock.AGE, player))
 		{
-			event.setCanceled(true);
+			event.setResult(Result.DENY);
 		}
 	}
 
 
-	// Only drops and resets if the block has reached max age. Returns true if the event should be cancelled.
-	private boolean tryDropAndResetBlock(Level level, BlockPos pos, IntegerProperty ageProperty, Player player)
+	private static boolean tryDropAndResetBlock(Level level, BlockPos pos, IntegerProperty ageProperty, Player player)
 	{
 		BlockState blockState = level.getBlockState(pos);
 
