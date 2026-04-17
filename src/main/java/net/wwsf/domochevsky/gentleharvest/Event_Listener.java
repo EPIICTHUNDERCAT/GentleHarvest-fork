@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
-import net.minecraftforge.event.world.BlockEvent.BreakEvent;
+import net.minecraftforge.event.level.BlockEvent.BreakEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class Event_Listener
@@ -22,7 +22,7 @@ public class Event_Listener
 	@SubscribeEvent
 	public void onPlayerInteract(RightClickBlock event)
 	{
-		if (event.getWorld().isClientSide()) { return; }
+		if (event.getLevel().isClientSide()) { return; }
 
 		Player player = (Player) event.getEntity();
 		if (player == null) { return; }
@@ -30,7 +30,7 @@ public class Event_Listener
 		if (event.getHand() != InteractionHand.MAIN_HAND) { return; }
 		if (player.isCrouching()) { return; }
 
-		Level level = (Level) event.getWorld();
+		Level level = (Level) event.getLevel();
 		BlockState blockState = level.getBlockState(event.getPos());
 
 		Block block = blockState.getBlock();
@@ -57,14 +57,14 @@ public class Event_Listener
 	@SubscribeEvent
 	public void onBlockBreak(BreakEvent event)
 	{
-		if (event.getWorld().isClientSide()) { return; }
+		if (event.getLevel().isClientSide()) { return; }
 
 		Player player = event.getPlayer();
 		if (player == null) { return; }
 		if (player.getAbilities().instabuild) { return; }
 		if (player.isCrouching()) { return; }
 
-		Level level = (Level) event.getWorld();
+		Level level = (Level) event.getLevel();
 		BlockState blockState = level.getBlockState(event.getPos());
 
 		if (!(blockState.getBlock() instanceof CocoaBlock)) { return; }
